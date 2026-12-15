@@ -1,9 +1,13 @@
+# v22 (2026-12-13): co-author comment C151. Candidate cooperating signals, transcriptionally annotated naive T cells,
+# STAT boxes dashed (activation inferred, phosphorylation not measured), measured vs inferred legend, STAT3 motif
+# (5th argument: results/chromvar_stat3_20261213/motif_deviation_flare_vs_remission.tsv; STAT3 rows only).
+# v22b (2026-12-13): IL-27 box shows whole-blood IL27 mRNA (both cohorts), IFNG-AS1 footer broadened.
 # v21 (2026-11-18): copy of figure8_v12.py. CD8 TEM IFNG-AS1 marked suggestive (FDR 0.045, not significant after ambient RNA
 # correction), summary line updated, motif footnote points to the depth-controlled analysis (Supplementary Table S8g).
 # v12 (2026-11-17): copy of figure8_v11b.py, footnote uses the full names of both expression filters.
 # v11b (2026-11-16): copy of figure8_v11.py with a shorter RNA footnote (the v11 line ran off the page).
 #!/usr/bin/env python3
-"""Figure 8, v8: figure8_v6.py with a new bottom panel for naive CD4+ and
+"""Figure 8, v8 (deliverables_v8_eBioMedicine_20261108): figure8_v6.py with a new bottom panel for naive CD4+ and
 CD8+ T cells (RNA: paired pseudobulk; chromatin: STAT1/STAT4 chromVAR motif deviation, pre-declared extension in
 results/chromvar_naive_extension), plus Treg and naive B context notes. The effector part is unchanged, drawn at the
 same scale in the upper axes.
@@ -22,7 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch
 
-src, motif_src, design_src, prefix = sys.argv[1:5]
+src, motif_src, design_src, prefix, stat3_src = sys.argv[1:6]
 # v11: no panel FDR. Genes below the primary expression filter take the genome-wide FDR of the alternative
 # full-design filter analysis (marked ‡) if they pass that filter, otherwise "nt" (not tested).
 ALT = {}
@@ -34,6 +38,10 @@ MOT = {}
 with open(motif_src) as fh:
     for r in csv.DictReader(fh, delimiter="\t"):
         MOT[(r["cell_type"], r["feature"])] = r
+with open(stat3_src) as fh:
+    for r in csv.DictReader(fh, delimiter="\t"):
+        if r["feature"] == "STAT3":
+            MOT[(r["cell_type"], "STAT3")] = r
 PB = {}
 with open(src) as fh:
     for r in csv.DictReader(fh, delimiter="\t"):
@@ -99,26 +107,26 @@ def signalling(x, y, ct, stats, il12_box=None):
     ax.text(x + 8, y + 11, "IL-12R", fontsize=6.3, color=GREY, ha="center")
     xs = [x - 13, x - 4] if len(stats) == 2 else [x - 9]
     for sx, s in zip(xs, stats):
-        box(sx, y + 6, 7.5, 2.4, s, ec=GREEN, fs=7)
+        box(sx, y + 6, 7.5, 2.4, s, ec=GREEN, ls="--", fs=7)
         arrow(x - 6.5, y + 10.2, sx, y + 7.6, color=GREEN)
     if il12_box:
         box(x + 9, y + 6, 15, 2.4, il12_box, ec=BLUE, fs=6.5, color=BLUE, weight="bold")
     else:
-        box(x + 9, y + 6, 7.5, 2.4, "STAT4", ec=GREY, fs=7)
+        box(x + 9, y + 6, 7.5, 2.4, "STAT4", ec=GREY, ls="--", fs=7)
     arrow(x + 8, y + 10.2, x + 9, y + 7.6, color=GREY)
 
 # Title
 
 
 # Upstream signals
-ax.text(50, 120.5, "Upstream signals (plasma, 8 flare–remission pairs)", ha="center", fontsize=7.5,
+ax.text(50, 120.5, "Candidate cooperating upstream signals (plasma, 8 flare–remission pairs); no single pathway implied", ha="center", fontsize=7.5,
         color=GREY, style="italic")
 box(27, 116, 13, 4, "IL-6\nplasma ↑", fc="#f3e5f5", ec="#6a1b9a", fs=7.5, weight="bold")
 box(42, 116, 13, 4, "IL-18\nplasma ↑", fc="#f3e5f5", ec="#6a1b9a", fs=7.5, weight="bold")
-box(58, 116, 15, 4, "IL-27\nhypothetical, not measured", ec=FADE, ls="--", fs=6.5, color=FADE)
+box(58, 116, 15, 4, "IL-27\nIL27 mRNA ↑ whole blood\n(protein not measured)", ec=FADE, ls="--", fs=6.0, color=TXT)
 box(75, 116, 15, 4, "IL-12p70 / IL-15\nnot raised in plasma", ec=GREY, fs=6.5, color=GREY)
 ax.plot([27, 27, 42, 42], [113.6, 111.5, 111.5, 113.6], color=TXT, lw=0.9)
-ax.text(34.5, 112.5, "source unspecified", ha="center", va="center", fontsize=6, color=GREY, style="italic")
+ax.text(34.5, 112.5, "cell source not measured", ha="center", va="center", fontsize=6, color=GREY, style="italic")
 
 # Cells
 cx, cy = 22, 78          # CD8 TEM
@@ -137,7 +145,7 @@ arrow(58, 113.6, gx - 4, gy + 20.4, color=FADE)
 # CD8 TEM
 header(cx, cy + 15, "CD8⁺ TEM", GREEN, w=20)
 signalling(cx, cy, "CD8 TEM", ["STAT1"])
-ax.text(cx, cy + 2.6, val("CD8 TEM", "STAT4") + "  ·  STAT-family motifs ↑ (10/10)", ha="center",
+ax.text(cx, cy + 2.6, val("CD8 TEM", "STAT4", "STAT4 RNA") + "  ·  STAT1/3 motifs ↑, STAT4 motif ns", ha="center",
         fontsize=5.6, color=GREY)
 box(cx, cy - 1.8, 17, 2.2, "TBX21  RNA unchanged", fc="#fff8e1", ec=ORANGE, fs=6.3)
 for i, g in enumerate(["BATF", "STAT1", "PRDM1", "IRF4"]):
@@ -156,7 +164,7 @@ box(cx, cy - 21, 34, 7.5,
 # γδ T
 header(gx, gy + 15, "γδ T cell", RED, w=18)
 signalling(gx, gy, "gdT", ["STAT1", "STAT3"])
-ax.text(gx, gy + 2.6, val("gdT", "STAT4") + "  ·  STAT-family motifs ↑ (10/10)", ha="center",
+ax.text(gx, gy + 2.6, val("gdT", "STAT4", "STAT4 RNA") + "  ·  STAT1/3/4 motifs ↑", ha="center",
         fontsize=5.6, color=GREY)
 for i, g in enumerate(["STAT1", "STAT3", "PRDM1", "BATF", "JUNB"]):
     lab = val("gdT", g)
@@ -205,16 +213,16 @@ def motif(ct, tf):
 
 
 ax.plot([4, 96], [48.3, 48.3], color=FADE, lw=0.6)
-ax.text(50, 46.2, "Naive T cells: the interferon response is seen in both RNA and chromatin",
+ax.text(50, 46.2, "Transcriptionally annotated naive T cells: interferon-linked changes in RNA and chromatin",
         ha="center", va="center", fontsize=8.5, weight="bold", color=TXT)
-NAIVE = [("CD4 Naive", "Naive CD4⁺ T cell", 26), ("CD8 Naive", "Naive CD8⁺ T cell", 74)]
+NAIVE = [("CD4 Naive", "Annotated naive CD4⁺ T", 26), ("CD8 Naive", "Annotated naive CD8⁺ T", 74)]
 yc = 30
 for ct, name, x in NAIVE:
     cell(x, yc, 40, 24, "#f1eef8", "#5e35b1")
     ax.text(x, yc + 8.6, name, ha="center", va="center", fontsize=8.5, weight="bold", zorder=4)
-    (m1, n1), (m4, n4) = motif(ct, "STAT1"), motif(ct, "STAT4")
-    box(x, yc + 4.4, 33, 3.4, f"STAT-family motif accessibility ↑\nSTAT1 motif {m1.split()[1]}, STAT4 motif {m4.split()[1]}"
-        f" (higher in {n1} patients)", fc="#fff8e1", ec=ORANGE, fs=5.8)
+    (m1, n1), (m3, n3), (m4, n4) = motif(ct, "STAT1"), motif(ct, "STAT3"), motif(ct, "STAT4")
+    box(x, yc + 4.4, 35, 3.4, f"STAT-family motif accessibility ↑ (higher in {n1} patients)\nSTAT1 {m1.split()[1]}, "
+        f"STAT3 {m3.split()[1]}, STAT4 {m4.split()[1]}", fc="#fff8e1", ec=ORANGE, fs=5.8)
     for i, g in enumerate(["STAT1", "GBP1", "SOCS1"]):
         ax.text(x - 13, yc - 1.9 - i * 2.0, val(ct, g) + " ↑", fontsize=6.3)
     for i, g in enumerate(["SOCS3", "IL6ST"]):
@@ -230,8 +238,9 @@ arrow(54.5, 38.5, 59.5, 37.0, color=RED, rad=-0.1)
 # Context: regulatory T and naive B cells
 tm1, tn = motif("Treg", "STAT1")
 tm4, _ = motif("Treg", "STAT4")
-box(26, 15.6, 40, 3.4, f"Regulatory T cells: same pattern\n{val('Treg', 'STAT1')} RNA, STAT1 motif {tm1.split()[1]}, "
-    f"STAT4 motif {tm4.split()[1]} ({tn})", ec="#5e35b1", fs=5.8)
+tm3, _ = motif("Treg", "STAT3")
+box(26, 15.6, 40, 3.4, f"Regulatory T cells: same pattern\n{val('Treg', 'STAT1')} RNA, motifs STAT1 {tm1.split()[1]}, "
+    f"STAT3 {tm3.split()[1]}, STAT4 {tm4.split()[1]}", ec="#5e35b1", fs=5.8)
 bm1, bn = motif("B naive", "STAT1")
 bm4, _ = motif("B naive", "STAT4")
 box(74, 15.6, 40, 3.4, f"Naive B cells: RNA only\n{val('B naive', 'STAT1')}, {val('B naive', 'GBP1')} RNA, "
@@ -239,13 +248,13 @@ box(74, 15.6, 40, 3.4, f"Naive B cells: RNA only\n{val('B naive', 'STAT1')}, {va
 
 # Bottom box and legend
 box(50, 9.9, 88, 4.6,
-    "STAT1 and IL6ST ↑ in CD8⁺ TEM, NK, γδ T and naive T cells · STAT-family motif accessibility ↑ in effector and naive T cells\n"
-    "IFNG-AS1 ↓ in γδ T and naive T cells (CD8⁺ TEM suggestive) · upstream signal(s) unresolved",
+    "STAT1 and IL6ST ↑ in CD8⁺ TEM, NK, γδ T and annotated naive T cells · STAT-family motif accessibility ↑ in effector and naive T cells\n"
+    "IFNG-AS1 ↓ across lymphocyte populations (CD8⁺ TEM suggestive) · candidate cooperating signals, source unresolved",
     fc="#fdf2e9", ec=RED, fs=7.0, weight="bold")
-ax.text(5, 5.2, "↑ / ↓ with value: measured change", fontsize=6.3, va="center")
-ax.plot([33, 39], [5.2, 5.2], color=TXT, lw=1.1, ls=(0, (3, 2)))
-ax.text(40, 5.2, "arrows: inferred / not measured (receptor signalling and STAT phosphorylation not measured)",
-        fontsize=6.3, va="center")
+ax.text(5, 5.2, "MEASURED: value with ↑ / ↓ (RNA, motif accessibility, plasma)", fontsize=6.3, va="center", weight="bold")
+ax.plot([45, 50], [5.2, 5.2], color=TXT, lw=1.1, ls=(0, (3, 2)))
+ax.text(51, 5.2, "INFERRED (dashed arrow or outline): cell source, cell-to-cell signalling,\nreceptor engagement and STAT phosphorylation were not measured",
+        fontsize=6.0, va="center", weight="bold", linespacing=1.1)
 ax.text(5, 3.1, "RNA: log₂FC, paired pseudobulk. * FDR < 0.05, ** < 0.01, *** < 0.001 "
         "(genome-wide), ‡ alternative full-design filter (genes below the primary expression filter), ns not significant, nt not tested",
         fontsize=5.8, va="center", color=GREY)
