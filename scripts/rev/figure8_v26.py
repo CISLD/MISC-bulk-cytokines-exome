@@ -1,3 +1,4 @@
+# v26 (2026-12-18): copy of figure8_v22.py for J Transl Med; footer cites "Additional file 1, Table S8g".
 # v22 (2026-12-13): co-author comment C151. Candidate cooperating signals, transcriptionally annotated naive T cells,
 # STAT boxes dashed (activation inferred, phosphorylation not measured), measured vs inferred legend, STAT3 motif
 # (5th argument: results/chromvar_stat3_20261213/motif_deviation_flare_vs_remission.tsv; STAT3 rows only).
@@ -9,7 +10,7 @@
 #!/usr/bin/env python3
 """Figure 8, v8 (deliverables_v8_eBioMedicine_20261108): figure8_v6.py with a new bottom panel for naive CD4+ and
 CD8+ T cells (RNA: paired pseudobulk; chromatin: STAT1/STAT4 chromVAR motif deviation, pre-declared extension in
-results/chromvar_naive_extension), plus Treg and naive B context notes. The effector part is unchanged, drawn at the
+results/chromvar_stat3_20261213, 36-motif run), plus Treg and naive B context notes. The effector part is unchanged, drawn at the
 same scale in the upper axes.
 
 Values: paired pseudobulk log2FC flare vs remission (results/pseudobulk_followup/
@@ -145,7 +146,7 @@ arrow(58, 113.6, gx - 4, gy + 20.4, color=FADE)
 # CD8 TEM
 header(cx, cy + 15, "CD8⁺ TEM", GREEN, w=20)
 signalling(cx, cy, "CD8 TEM", ["STAT1"])
-ax.text(cx, cy + 2.6, val("CD8 TEM", "STAT4", "STAT4 RNA") + "  ·  STAT1/3 motifs ↑, STAT4 motif ns", ha="center",
+ax.text(cx, cy + 2.6, val("CD8 TEM", "STAT4", "STAT4 RNA") + "  ·  STAT1/3/4 motifs ↑", ha="center",
         fontsize=5.6, color=GREY)
 box(cx, cy - 1.8, 17, 2.2, "TBX21  RNA unchanged", fc="#fff8e1", ec=ORANGE, fs=6.3)
 for i, g in enumerate(["BATF", "STAT1", "PRDM1", "IRF4"]):
@@ -259,7 +260,7 @@ ax.text(5, 3.1, "RNA: log₂FC, paired pseudobulk. * FDR < 0.05, ** < 0.01, *** 
         "(genome-wide), ‡ alternative full-design filter (genes below the primary expression filter), ns not significant, nt not tested",
         fontsize=5.8, va="center", color=GREY)
 ax.text(5, 1.2, "Motifs: chromVAR deviation z difference, flare vs remission (ATAC pseudobulk). Stars as above, FDR within cell type. "
-        "STAT1, STAT3, STAT4, STAT5 motifs near-identical · depth-controlled: Table S8g",
+        "STAT1/3/4/5 motifs near-identical · depth-controlled: Additional file 1, Table S8g",
         fontsize=5.8, va="center", color=GREY)
 
 fig.savefig(prefix + ".pdf")

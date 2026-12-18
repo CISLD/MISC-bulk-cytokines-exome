@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Figure 6, v22 (2026-12-13): STAT1, STAT3 and STAT4 motif accessibility.
-Cell types are named once, above the columns, and motifs once, at the start of each row. STAT3 was added at revision.
-FDR: STAT1 and STAT4 from the pre-declared 35-motif run (results/chromvar_naive_extension); STAT3 from the
-36-motif run that adds STAT3 (results/chromvar_stat3_20261213, same peaks, seed and background; STAT1/STAT4
-per-sample z identical). Per-sample z: results/chromvar_stat3_20261213/chromvar_stat_persample.tsv.
-usage: make_figure6_v22.py <results dir> <out dir>
+"""Figure 6, v26 (2026-12-18): STAT1, STAT3 and STAT4 motif accessibility.
+Cell types are named once, above the columns, and motifs once, at the start of each row.
+v26: all three FDRs come from the 36-motif run (results/chromvar_stat3_20261213, same peaks, seed,
+background peaks and model as the 35-motif run; deviations identical, only the within-population
+Benjamini-Hochberg correction differs). Per-sample z: the same run's chromvar_stat_persample.tsv.
+usage: make_figure6_v26.py <results dir> <out dir>
 """
 import csv, os, sys
 import matplotlib
@@ -28,10 +28,8 @@ def read(*p):
 LABEL = {"gdT": "γδ T", "CD4 Naive": "CD4 naive*", "CD8 Naive": "CD8 naive*", "B naive": "B naive*",
          "CD8 TEM": "CD8 TEM", "CD4 TCM": "CD4 TCM", "Treg": "Treg"}
 cv = read(RES, "chromvar_stat3_20261213", "chromvar_stat_persample.tsv")
-st = {(r["cell_type"], r["feature"]): r for r in read(RES, "chromvar_naive_extension", "motif_deviation_flare_vs_remission.tsv")}
-for r in read(RES, "chromvar_stat3_20261213", "motif_deviation_flare_vs_remission.tsv"):
-    if r["feature"] == "STAT3":
-        st[(r["cell_type"], "STAT3")] = r
+st = {(r["cell_type"], r["feature"]): r
+      for r in read(RES, "chromvar_stat3_20261213", "motif_deviation_flare_vs_remission.tsv")}
 cts = ("CD8 TEM", "gdT", "CD4 TCM", "CD4 Naive", "CD8 Naive", "Treg", "B naive")
 motifs = ("STAT1", "STAT3", "STAT4")
 fig = plt.figure(figsize=(7.2, 7.6))
@@ -64,7 +62,7 @@ for i, m in enumerate(motifs):
             ax.text(0.5, -0.17, f"FDR {float(s['FDR']):.3f}\n{s['patients_flare_higher']}/{s['n_pairs']} up",
                     transform=ax.transAxes, ha="center", va="top", fontsize=5.8, color=INK2)
 fig.text(0.5, 0.012, "* transcriptionally annotated (RNA reference mapping). Lines join the two samples of one patient. "
-         "FDR within cell type (STAT3: 36-motif set, Methods).", ha="center", fontsize=5.8, color=INK2)
+         "FDR within cell type, over the 36 single motifs (Methods).", ha="center", fontsize=5.8, color=INK2)
 fig.savefig(os.path.join(OUT, "Figure6_STAT_motifs.pdf"))
 fig.savefig(os.path.join(OUT, "Figure6_STAT_motifs.png"), dpi=400)
 print("wrote Figure6_STAT_motifs")
