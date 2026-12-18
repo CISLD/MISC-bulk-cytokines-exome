@@ -50,4 +50,4 @@ article's Methods.
 
 ## Licence and citation
 
-MIT licence (see `LICENSE`). Please cite the article (see `CITATION.cff`). The code used in the article is release v1.2, archived on Zenodo (all versions: https://doi.org/10.5281/zenodo.24120588).
+MIT licence (see `LICENSE`). Please cite the article (see `CITATION.cff`). The code used in the article is release v1.2, archived on Zenodo at https://doi.org/10.5281/zenodo.25398647 (all versions: https://doi.org/10.5281/zenodo.24120588).
